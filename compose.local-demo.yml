@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tradeflow_demo -d tradeflow_demo"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tradeflow_demo -d tradeflow_demo"]
       interval: 3s
       timeout: 3s
       retries: 20

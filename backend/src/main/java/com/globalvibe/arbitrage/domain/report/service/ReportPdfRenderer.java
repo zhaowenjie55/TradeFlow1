@@ -6,6 +6,7 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.fontbox.ttf.TrueTypeCollection;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
@@ -27,6 +28,7 @@ public class ReportPdfRenderer {
     private static final float FONT_SIZE = 11f;
     private static final float LEADING = 16f;
     private static final float PAGE_MARGIN = 42f;
+    private static final Path LINUX_CJK_FONT = Path.of("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc");
     private static final List<Path> FONT_CANDIDATES = List.of(
             Path.of("/Library/Fonts/Arial Unicode.ttf"),
             Path.of("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"),
@@ -45,8 +47,12 @@ public class ReportPdfRenderer {
     }
 
     private byte[] renderPdfBytes(String markdown) {
-        try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            PDFont font = loadFont(document);
+        try (PDDocument document = new PDDocument();
+             ByteArrayOutputStream output = new ByteArrayOutputStream();
+             TrueTypeCollection collection = Files.isRegularFile(LINUX_CJK_FONT)
+                     ? new TrueTypeCollection(LINUX_CJK_FONT.toFile()) : null) {
+            PDFont font = collection == null ? loadFont(document)
+                    : PDType0Font.load(document, collection.getFontByName("WenQuanYiMicroHei"), true);
             PageWriter writer = new PageWriter(document, font);
             for (String line : normalizeMarkdown(markdown)) {
                 writer.writeParagraph(line);
