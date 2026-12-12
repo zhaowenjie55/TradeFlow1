@@ -7,6 +7,10 @@ TradeFlow is a split-stack product sourcing workflow:
 - `tradeflow-web-next/`: canonical frontend, built with Next.js and React
 - `globalvibe-web/`: legacy Nuxt frontend kept only for reference while the React client replaces it
 
+## Windows 本地演示
+
+安装 Docker Desktop 后，下载并解压本仓库，双击 `start-tradeflow.cmd` 即可启动演示并打开浏览器。首次安装、注册登录和生成报告见 [Windows 本地演示教程](docs/WINDOWS_DEMO.md)。
+
 ## Frontend Direction
 
 The React frontend in `tradeflow-web-next/` is the only actively supported UI.

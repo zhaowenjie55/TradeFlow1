@@ -2,6 +2,7 @@
 
 import { Monitor, Rows3 } from "lucide-react"
 
+import { AccountNavigation } from "@/components/account/account-gate"
 import { Button } from "@/components/ui/button"
 import { useAppI18n } from "@/components/layout/locale-provider"
 import { useUIStore } from "@/stores/ui-store"
@@ -13,13 +14,9 @@ export function Topbar() {
 
   return (
     <header className="flex h-11 items-center justify-between border-b border-[var(--tf-border)] bg-[var(--tf-bg-panel)] px-3.5">
-      <div className="flex items-center gap-3">
-        <span className="text-[15px] font-semibold text-[var(--tf-text)]">TradeFlow</span>
-        <span className="rounded-full bg-[var(--tf-bg-soft)] px-2.5 py-0.5 text-[11px] text-[var(--tf-text-muted)]">
-          {locale === "zh-CN" ? "自动降级" : "Auto Fallback"}
-        </span>
-      </div>
+      <span className="text-[15px] font-semibold text-[var(--tf-text)]">TradeFlow</span>
       <div className="flex items-center gap-1">
+        <AccountNavigation />
         <Button
           variant={interfaceMode === "workbench" ? "secondary" : "ghost"}
           size="sm"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { AccountGate } from "@/components/account/account-gate"
 import { AppProviders } from "@/components/layout/app-providers"
 
 import "./globals.css"
@@ -17,7 +18,7 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col overflow-hidden" suppressHydrationWarning>
-        <AppProviders>{children}</AppProviders>
+        <AppProviders><AccountGate>{children}</AccountGate></AppProviders>
       </body>
     </html>
   )

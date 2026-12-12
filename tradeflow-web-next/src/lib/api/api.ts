@@ -1,8 +1,5 @@
 import type { ApiEnvelope } from "@/types"
 
-const BACKEND_BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_BASE_URL?.trim() || "http://127.0.0.1:8081"
-
 export interface ApiError extends Error {
   code?: string
   statusCode?: number
@@ -15,20 +12,26 @@ function buildApiError(message: string, code?: string | null, statusCode?: numbe
   return error
 }
 
-function resolveUrl(path: string) {
-  if (/^https?:\/\//.test(path)) return path
-  return `${BACKEND_BASE_URL}${path}`
-}
-
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(resolveUrl(path), {
-    ...init,
-    headers: {
-      ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-      ...(init?.headers ?? {}),
-    },
-    cache: "no-store",
-  })
+  const headers = new Headers(init?.headers)
+  if (init?.body && typeof init.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json")
+  }
+  if (!["GET", "HEAD", "OPTIONS"].includes(init?.method?.toUpperCase() ?? "GET")) {
+    const csrf = await apiRequest<{ headerName: string; token: string }>("/api/auth/csrf")
+    headers.set(csrf.headerName, csrf.token)
+  }
+  let response: Response
+
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers,
+      cache: "no-store",
+    })
+  } catch {
+    throw buildApiError("无法连接到后端服务，请确认 TradeFlow 服务已启动。", "NETWORK_ERROR")
+  }
 
   let payload: ApiEnvelope<T> | null = null
   try {

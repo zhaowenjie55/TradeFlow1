@@ -1,0 +1,55 @@
+name: tradeflow-local-demo
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: tradeflow_demo
+      POSTGRES_USER: tradeflow_demo
+      POSTGRES_PASSWORD: local-demo-postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradeflow_demo -d tradeflow_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tradeflow_demo
+      SPRING_DATASOURCE_USERNAME: tradeflow_demo
+      SPRING_DATASOURCE_PASSWORD: local-demo-postgres
+      REDIS_HOST: redis
+      APP_TASK_DEFAULT_MODE: MOCK
+      CRAWLER_SERVICE_ENABLED: "false"
+      ASR_ENABLED: "false"
+      LLM_FORCE_SIMULATED: "true"
+      DOMESTIC_GATEWAY_ENABLED: "false"
+      DOMESTIC_FORCE_FALLBACK: "true"
+      VECTOR_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  frontend:
+    build:
+      context: ./tradeflow-web-next
+      args:
+        NEXT_PUBLIC_BACKEND_BASE_URL: http://backend:8080
+    environment:
+      NEXT_PUBLIC_BACKEND_BASE_URL: http://backend:8080
+    ports:
+      - "127.0.0.1:18080:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

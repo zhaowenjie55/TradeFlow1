@@ -1,0 +1,7 @@
+CREATE TABLE gv_account (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    username VARCHAR(32) NOT NULL UNIQUE,
+    display_name VARCHAR(60) NOT NULL,
+    password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(16) NOT NULL CHECK (role IN ('USER', 'ADMIN'))
+);
